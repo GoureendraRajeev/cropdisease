@@ -1,0 +1,418 @@
+{% extends 'base.html' %}
+
+{% block title %}Home - CropCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* Hero Section with Crop Background */
+    .hero-section {
+        position: relative;
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(45, 80, 22, 0.9), rgba(74, 124, 44, 0.85)),
+                    url('https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=1600') center/cover;
+        background-attachment: fixed;
+    }
+    
+    .hero-content {
+        position: relative;
+        z-index: 2;
+        color: white;
+        text-align: center;
+        animation: fadeInUp 1s ease;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .hero-title {
+        font-size: 4.5rem;
+        font-weight: 900;
+        margin-bottom: 1.5rem;
+        text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.5);
+        line-height: 1.2;
+    }
+    
+    .hero-title .highlight {
+        color: var(--accent-gold);
+        display: block;
+    }
+    
+    .hero-subtitle {
+        font-size: 1.5rem;
+        margin-bottom: 2.5rem;
+        font-weight: 300;
+        opacity: 0.95;
+        max-width: 700px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .hero-buttons .btn {
+        margin: 0.5rem;
+        padding: 1rem 3rem;
+        font-size: 1.1rem;
+    }
+    
+    /* Features Section */
+    .features-section {
+        padding: 5rem 0;
+        background: white;
+    }
+    
+    .section-title {
+        text-align: center;
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: var(--primary-green);
+    }
+    
+    .section-subtitle {
+        text-align: center;
+        font-size: 1.2rem;
+        color: #666;
+        margin-bottom: 4rem;
+        max-width: 600px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+    
+    .feature-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2.5rem;
+        text-align: center;
+        transition: all 0.4s ease;
+        border: 2px solid transparent;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        height: 100%;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-10px);
+        border-color: var(--accent-gold);
+        box-shadow: 0 20px 50px rgba(74, 124, 44, 0.2);
+    }
+    
+    .feature-icon {
+        font-size: 4rem;
+        color: var(--secondary-green);
+        margin-bottom: 1.5rem;
+        display: inline-block;
+        transition: all 0.3s ease;
+    }
+    
+    .feature-card:hover .feature-icon {
+        transform: scale(1.2) rotate(5deg);
+        color: var(--accent-gold);
+    }
+    
+    .feature-card h3 {
+        font-size: 1.8rem;
+        margin-bottom: 1rem;
+        color: var(--primary-green);
+    }
+    
+    .feature-card p {
+        color: #666;
+        line-height: 1.8;
+    }
+    
+    /* How It Works Section */
+    .how-it-works {
+        padding: 5rem 0;
+        background: linear-gradient(135deg, var(--light-sage), white);
+    }
+    
+    .step-card {
+        background: white;
+        border-radius: 20px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 2rem;
+    }
+    
+    .step-card:hover {
+        transform: translateX(10px);
+        box-shadow: 0 15px 40px rgba(74, 124, 44, 0.15);
+    }
+    
+    .step-number {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 2rem;
+        font-weight: 900;
+        flex-shrink: 0;
+        box-shadow: 0 5px 15px rgba(74, 124, 44, 0.3);
+    }
+    
+    .step-content h4 {
+        font-size: 1.5rem;
+        color: var(--primary-green);
+        margin-bottom: 0.5rem;
+    }
+    
+    .step-content p {
+        color: #666;
+        margin: 0;
+    }
+    
+    /* Stats Section */
+    .stats-section {
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green));
+        padding: 4rem 0;
+        color: white;
+    }
+    
+    .stat-box {
+        text-align: center;
+        padding: 2rem;
+    }
+    
+    .stat-number {
+        font-size: 4rem;
+        font-weight: 900;
+        font-family: 'Playfair Display', serif;
+        color: var(--accent-gold);
+        margin-bottom: 0.5rem;
+        animation: countUp 2s ease;
+    }
+    
+    @keyframes countUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .stat-label {
+        font-size: 1.2rem;
+        font-weight: 600;
+        opacity: 0.9;
+    }
+    
+    /* CTA Section */
+    .cta-section {
+        padding: 5rem 0;
+        background: url('https://images.unsplash.com/photo-1574943320219-553eb213f72d?w=1600') center/cover;
+        background-attachment: fixed;
+        position: relative;
+    }
+    
+    .cta-section::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(45, 80, 22, 0.85);
+    }
+    
+    .cta-content {
+        position: relative;
+        z-index: 2;
+        text-align: center;
+        color: white;
+    }
+    
+    .cta-content h2 {
+        font-size: 3.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .cta-content p {
+        font-size: 1.3rem;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+    }
+    
+    /* Floating animation for hero elements */
+    @keyframes float-slow {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-20px); }
+    }
+    
+    .float-animation {
+        animation: float-slow 6s ease-in-out infinite;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="hero-content">
+            <h1 class="hero-title">
+                Protect Your Crops with
+                <span class="highlight">AI-Powered Intelligence</span>
+            </h1>
+            <p class="hero-subtitle">
+                Instantly detect crop diseases with cutting-edge artificial intelligence. 
+                Save time, reduce losses, and maximize your harvest with 24/7 crop health monitoring.
+            </p>
+            <div class="hero-buttons">
+                <a href="/register/" class="btn btn-primary btn-lg float-animation">
+                    <i class="bi bi-rocket-takeoff"></i> Get Started Free
+                </a>
+                <a href="/login/" class="btn btn-outline-light btn-lg">
+                    <i class="bi bi-box-arrow-in-right"></i> Login
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <h2 class="section-title">Why Choose CropCare AI?</h2>
+        <p class="section-subtitle">
+            Powerful features designed to make crop disease detection simple, fast, and accurate
+        </p>
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-lightning-charge feature-icon"></i>
+                    <h3>Instant Analysis</h3>
+                    <p>Upload a photo and get results in seconds. Our AI processes images instantly, giving you immediate insights into crop health.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-cpu feature-icon"></i>
+                    <h3>AI-Powered Accuracy</h3>
+                    <p>Advanced machine learning models trained on thousands of crop images ensure precise disease identification with high confidence.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-prescription2 feature-icon"></i>
+                    <h3>Treatment Guidance</h3>
+                    <p>Get actionable treatment recommendations tailored to the detected disease, helping you take the right steps quickly.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-clock-history feature-icon"></i>
+                    <h3>History Tracking</h3>
+                    <p>Access all your previous scans and analyses. Track disease patterns and monitor crop health over time.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-phone feature-icon"></i>
+                    <h3>Mobile Friendly</h3>
+                    <p>Works perfectly on any device. Scan crops directly from your smartphone while in the field.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card">
+                    <i class="bi bi-shield-check feature-icon"></i>
+                    <h3>100% Secure</h3>
+                    <p>Your data is encrypted and secure. We prioritize your privacy and protect your agricultural information.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section class="how-it-works">
+    <div class="container">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">
+            Three simple steps to healthier crops
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h4><i class="bi bi-camera"></i> Capture</h4>
+                        <p>Take a clear photo of the affected crop leaf using your smartphone or camera. Make sure the leaf is well-lit and in focus.</p>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h4><i class="bi bi-cloud-upload"></i> Upload</h4>
+                        <p>Upload the image to our platform. Our AI begins analyzing the image immediately using advanced computer vision.</p>
+                    </div>
+                </div>
+                <div class="step-card">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h4><i class="bi bi-check-circle"></i> Get Results</h4>
+                        <p>Receive instant diagnosis with confidence levels and recommended treatments. Save results to your dashboard for future reference.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Stats Section -->
+<section class="stats-section">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Accuracy Rate</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number">50K+</div>
+                    <div class="stat-label">Crops Analyzed</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Always Available</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-box">
+                    <div class="stat-number">&lt;3s</div>
+                    <div class="stat-label">Average Response</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta-section">
+    <div class="container">
+        <div class="cta-content">
+            <h2>Start Protecting Your Crops Today</h2>
+            <p>Join thousands of farmers using AI to maintain healthier, more productive crops</p>
+            <a href="/register/" class="btn btn-primary btn-lg">
+                <i class="bi bi-person-plus"></i> Create Free Account
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,524 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Image - CropCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .upload-section {
+        padding: 3rem 0;
+        min-height: 85vh;
+    }
+    
+    .upload-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .page-header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    
+    .page-header h1 {
+        font-size: 3rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+    }
+    
+    .page-header p {
+        font-size: 1.2rem;
+        color: #666;
+    }
+    
+    .upload-card {
+        background: white;
+        border-radius: 30px;
+        padding: 3rem;
+        box-shadow: 0 15px 50px rgba(0, 0, 0, 0.1);
+    }
+    
+    .upload-zone {
+        border: 3px dashed #d0d0d0;
+        border-radius: 20px;
+        padding: 3rem 2rem;
+        text-align: center;
+        transition: all 0.3s ease;
+        background: linear-gradient(135deg, rgba(74, 124, 44, 0.02), rgba(212, 175, 55, 0.02));
+        cursor: pointer;
+        position: relative;
+    }
+    
+    .upload-zone.dragover {
+        border-color: var(--secondary-green);
+        background: rgba(74, 124, 44, 0.08);
+        transform: scale(1.02);
+    }
+    
+    .upload-icon {
+        font-size: 5rem;
+        color: var(--secondary-green);
+        margin-bottom: 1.5rem;
+        animation: bounce 2s infinite;
+    }
+    
+    @keyframes bounce {
+        0%, 100% { transform: translateY(0); }
+        50% { transform: translateY(-10px); }
+    }
+    
+    .upload-zone h3 {
+        font-size: 1.8rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+    }
+    
+    .upload-zone p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .upload-zone .btn {
+        margin-top: 1rem;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    .supported-formats {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        margin-top: 1.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .format-badge {
+        background: var(--light-sage);
+        color: var(--primary-green);
+        padding: 0.5rem 1rem;
+        border-radius: 50px;
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+    
+    /* Preview Section */
+    .preview-section {
+        margin-top: 2rem;
+        display: none;
+    }
+    
+    .preview-section.active {
+        display: block;
+        animation: fadeIn 0.5s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .preview-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    
+    .preview-image-wrapper {
+        position: relative;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .preview-image {
+        width: 100%;
+        height: 400px;
+        object-fit: cover;
+        display: block;
+    }
+    
+    .remove-image {
+        position: absolute;
+        top: 1rem;
+        right: 1rem;
+        background: rgba(220, 53, 69, 0.9);
+        color: white;
+        border: none;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+    
+    .remove-image:hover {
+        background: #dc3545;
+        transform: scale(1.1);
+    }
+    
+    .image-info {
+        background: var(--light-sage);
+        border-radius: 20px;
+        padding: 2rem;
+    }
+    
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        padding: 1rem 0;
+        border-bottom: 1px solid rgba(74, 124, 44, 0.1);
+    }
+    
+    .info-item:last-child {
+        border-bottom: none;
+    }
+    
+    .info-label {
+        font-weight: 600;
+        color: var(--primary-green);
+    }
+    
+    .info-value {
+        color: #666;
+    }
+    
+    .guidelines {
+        background: linear-gradient(135deg, rgba(74, 124, 44, 0.05), rgba(212, 175, 55, 0.05));
+        border-radius: 15px;
+        padding: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .guidelines h4 {
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .guidelines ul {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .guidelines li {
+        padding: 0.5rem 0;
+        color: #666;
+        display: flex;
+        align-items: start;
+        gap: 0.5rem;
+    }
+    
+    .guidelines li i {
+        color: var(--secondary-green);
+        margin-top: 0.2rem;
+    }
+    
+    .analyze-button {
+        width: 100%;
+        padding: 1.2rem;
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-top: 2rem;
+        border-radius: 15px;
+        background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(74, 124, 44, 0.3);
+    }
+    
+    .analyze-button:hover:not(:disabled) {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(74, 124, 44, 0.4);
+    }
+    
+    .analyze-button:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+    
+    /* Loading Animation */
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(45, 80, 22, 0.95);
+        display: none;
+        align-items: center;
+        justify-content: center;
+        z-index: 9999;
+    }
+    
+    .loading-overlay.active {
+        display: flex;
+    }
+    
+    .loading-content {
+        text-align: center;
+        color: white;
+    }
+    
+    .spinner {
+        width: 80px;
+        height: 80px;
+        border: 5px solid rgba(255, 255, 255, 0.2);
+        border-top-color: var(--accent-gold);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin: 0 auto 2rem;
+    }
+    
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+    
+    .loading-text {
+        font-size: 1.5rem;
+        font-weight: 600;
+        margin-bottom: 1rem;
+    }
+    
+    .loading-subtext {
+        font-size: 1rem;
+        opacity: 0.8;
+    }
+    
+    @media (max-width: 768px) {
+        .preview-container {
+            grid-template-columns: 1fr;
+        }
+        
+        .upload-card {
+            padding: 2rem 1.5rem;
+        }
+        
+        .page-header h1 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="upload-section">
+    <div class="container upload-container">
+        <div class="page-header">
+            <h1><i class="bi bi-cloud-upload"></i> Upload Crop Image</h1>
+            <p>Upload a clear photo of your crop leaf for instant AI analysis</p>
+        </div>
+        
+        <div class="upload-card">
+            <form method="post" enctype="multipart/form-data" id="uploadForm">
+                {% csrf_token %}
+                
+                <!-- Upload Zone -->
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-icon">
+                        <i class="bi bi-cloud-arrow-up"></i>
+                    </div>
+                    <h3>Drag & Drop Your Image</h3>
+                    <p>or click to browse from your device</p>
+                    <input type="file" 
+                           name="image" 
+                           id="fileInput" 
+                           class="file-input" 
+                           accept="image/jpeg,image/png,image/jpg"
+                           required>
+                    <button type="button" class="btn btn-primary btn-lg" onclick="document.getElementById('fileInput').click()">
+                        <i class="bi bi-folder2-open"></i> Browse Files
+                    </button>
+                    
+                    <div class="supported-formats">
+                        <span class="format-badge"><i class="bi bi-file-earmark-image"></i> JPG</span>
+                        <span class="format-badge"><i class="bi bi-file-earmark-image"></i> PNG</span>
+                        <span class="format-badge"><i class="bi bi-file-earmark-image"></i> JPEG</span>
+                    </div>
+                </div>
+                
+                <!-- Preview Section -->
+                <div class="preview-section" id="previewSection">
+                    <h3 style="color: var(--primary-green); margin-bottom: 1rem;">
+                        <i class="bi bi-eye"></i> Image Preview
+                    </h3>
+                    
+                    <div class="preview-container">
+                        <div class="preview-image-wrapper">
+                            <img id="imagePreview" class="preview-image" alt="Preview">
+                            <button type="button" class="remove-image" onclick="removeImage()">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                        
+                        <div>
+                            <div class="image-info">
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-file-earmark"></i> File Name</span>
+                                    <span class="info-value" id="fileName">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-hdd"></i> File Size</span>
+                                    <span class="info-value" id="fileSize">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-aspect-ratio"></i> Dimensions</span>
+                                    <span class="info-value" id="fileDimensions">-</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label"><i class="bi bi-filetype-jpg"></i> Format</span>
+                                    <span class="info-value" id="fileFormat">-</span>
+                                </div>
+                            </div>
+                            
+                            <div class="guidelines">
+                                <h4><i class="bi bi-info-circle"></i> Tips for Best Results</h4>
+                                <ul>
+                                    <li><i class="bi bi-check-circle-fill"></i> Use well-lit, clear images</li>
+                                    <li><i class="bi bi-check-circle-fill"></i> Focus on a single leaf</li>
+                                    <li><i class="bi bi-check-circle-fill"></i> Avoid blurry or dark photos</li>
+                                    <li><i class="bi bi-check-circle-fill"></i> Keep file size under 5MB</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="analyze-button" id="analyzeButton">
+                        <i class="bi bi-cpu"></i> Analyze Image with AI
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-content">
+        <div class="spinner"></div>
+        <div class="loading-text">Analyzing Your Crop...</div>
+        <div class="loading-subtext">Our AI is examining the leaf for disease detection</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const uploadZone = document.getElementById('uploadZone');
+    const fileInput = document.getElementById('fileInput');
+    const previewSection = document.getElementById('previewSection');
+    const imagePreview = document.getElementById('imagePreview');
+    const uploadForm = document.getElementById('uploadForm');
+    const loadingOverlay = document.getElementById('loadingOverlay');
+    
+    // Drag and drop
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('dragover');
+    });
+    
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('dragover');
+    });
+    
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('dragover');
+        
+        const files = e.dataTransfer.files;
+        if (files.length > 0) {
+            fileInput.files = files;
+            handleFileSelect(files[0]);
+        }
+    });
+    
+    // File input change
+    fileInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleFileSelect(e.target.files[0]);
+        }
+    });
+    
+    // Handle file selection
+    function handleFileSelect(file) {
+        // Validate file type
+        const validTypes = ['image/jpeg', 'image/png', 'image/jpg'];
+        if (!validTypes.includes(file.type)) {
+            alert('Please upload a valid image file (JPG, PNG, or JPEG)');
+            return;
+        }
+        
+        // Validate file size (5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size must be less than 5MB');
+            return;
+        }
+        
+        // Show preview
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            imagePreview.src = e.target.result;
+            previewSection.classList.add('active');
+            
+            // Get image dimensions
+            const img = new Image();
+            img.onload = function() {
+                document.getElementById('fileDimensions').textContent = `${this.width} x ${this.height}px`;
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+        
+        // Update file info
+        document.getElementById('fileName').textContent = file.name;
+        document.getElementById('fileSize').textContent = formatFileSize(file.size);
+        document.getElementById('fileFormat').textContent = file.type.split('/')[1].toUpperCase();
+    }
+    
+    // Remove image
+    function removeImage() {
+        fileInput.value = '';
+        previewSection.classList.remove('active');
+        imagePreview.src = '';
+    }
+    
+    // Format file size
+    function formatFileSize(bytes) {
+        if (bytes === 0) return '0 Bytes';
+        const k = 1024;
+        const sizes = ['Bytes', 'KB', 'MB'];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+    }
+    
+    // Form submission
+    uploadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        if (!fileInput.files.length) {
+            alert('Please select an image to upload');
+            return;
+        }
+        
+        // Show loading overlay
+        loadingOverlay.classList.add('active');
+        
+        // Simulate processing (remove this and uncomment the actual form submit in production)
+        setTimeout(() => {
+            uploadForm.submit();
+        }, 1500);
+        
+        // In production, just submit the form:
+        // uploadForm.submit();
+    });
+</script>
+{% endblock %}

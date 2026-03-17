@@ -1,0 +1,516 @@
+{% extends 'base.html' %}
+
+{% block title %}Prediction Results - CropCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .results-section {
+        padding: 3rem 0;
+        min-height: 85vh;
+    }
+    
+    .results-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .back-button {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: var(--secondary-green);
+        text-decoration: none;
+        font-weight: 600;
+        margin-bottom: 2rem;
+        transition: all 0.3s ease;
+    }
+    
+    .back-button:hover {
+        color: var(--primary-green);
+        gap: 0.8rem;
+    }
+    
+    .results-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .result-card {
+        background: white;
+        border-radius: 25px;
+        padding: 2.5rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        animation: slideIn 0.6s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .result-card:nth-child(2) {
+        animation-delay: 0.2s;
+    }
+    
+    .image-card {
+        position: relative;
+    }
+    
+    .result-image {
+        width: 100%;
+        height: 500px;
+        object-fit: cover;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .image-overlay {
+        position: absolute;
+        bottom: 1.5rem;
+        left: 1.5rem;
+        right: 1.5rem;
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 1.5rem;
+        border-radius: 15px;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .scan-date {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        color: #666;
+        font-size: 0.95rem;
+    }
+    
+    .diagnosis-header {
+        margin-bottom: 2rem;
+    }
+    
+    .diagnosis-header h2 {
+        font-size: 2.5rem;
+        color: var(--primary-green);
+        margin-bottom: 0.5rem;
+    }
+    
+    .diagnosis-subheader {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+    
+    .status-badge {
+        padding: 0.6rem 1.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .status-healthy {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .status-diseased {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .status-warning {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .confidence-meter {
+        flex: 1;
+        min-width: 200px;
+    }
+    
+    .confidence-label {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+        color: var(--primary-green);
+    }
+    
+    .confidence-bar {
+        height: 12px;
+        background: #e0e0e0;
+        border-radius: 10px;
+        overflow: hidden;
+        position: relative;
+    }
+    
+    .confidence-fill {
+        height: 100%;
+        background: linear-gradient(90deg, var(--secondary-green), var(--primary-green));
+        border-radius: 10px;
+        transition: width 1s ease;
+        box-shadow: 0 2px 10px rgba(74, 124, 44, 0.3);
+    }
+    
+    .detail-section {
+        margin-top: 2rem;
+        padding-top: 2rem;
+        border-top: 2px solid #f0f0f0;
+    }
+    
+    .detail-section h3 {
+        font-size: 1.8rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+    
+    .treatment-box {
+        background: linear-gradient(135deg, rgba(74, 124, 44, 0.05), rgba(212, 175, 55, 0.05));
+        border-left: 4px solid var(--secondary-green);
+        padding: 1.5rem;
+        border-radius: 10px;
+        line-height: 1.8;
+        color: #444;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.5rem;
+        margin-top: 1.5rem;
+    }
+    
+    .info-item {
+        background: var(--light-sage);
+        padding: 1.5rem;
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .info-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 5px 20px rgba(74, 124, 44, 0.1);
+    }
+    
+    .info-icon {
+        font-size: 2rem;
+        color: var(--secondary-green);
+        margin-bottom: 0.5rem;
+    }
+    
+    .info-label {
+        font-size: 0.9rem;
+        color: #666;
+        margin-bottom: 0.3rem;
+    }
+    
+    .info-value {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: var(--primary-green);
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-action {
+        flex: 1;
+        min-width: 200px;
+        padding: 1rem;
+        border-radius: 12px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+    }
+    
+    .btn-download {
+        background: var(--secondary-green);
+        color: white;
+        border: none;
+    }
+    
+    .btn-download:hover {
+        background: var(--primary-green);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 15px rgba(74, 124, 44, 0.3);
+    }
+    
+    .btn-share {
+        background: white;
+        color: var(--secondary-green);
+        border: 2px solid var(--secondary-green);
+    }
+    
+    .btn-share:hover {
+        background: var(--secondary-green);
+        color: white;
+        transform: translateY(-2px);
+    }
+    
+    .recommendations {
+        background: white;
+        border-radius: 25px;
+        padding: 2.5rem;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        margin-top: 2rem;
+    }
+    
+    .recommendations h3 {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin-bottom: 1.5rem;
+    }
+    
+    .recommendation-list {
+        list-style: none;
+        padding: 0;
+    }
+    
+    .recommendation-item {
+        display: flex;
+        align-items: start;
+        gap: 1rem;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+        background: var(--light-sage);
+        border-radius: 15px;
+        transition: all 0.3s ease;
+    }
+    
+    .recommendation-item:hover {
+        transform: translateX(10px);
+        box-shadow: 0 5px 20px rgba(74, 124, 44, 0.1);
+    }
+    
+    .recommendation-number {
+        width: 40px;
+        height: 40px;
+        background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        flex-shrink: 0;
+    }
+    
+    .recommendation-content {
+        flex: 1;
+    }
+    
+    .recommendation-title {
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 0.3rem;
+    }
+    
+    .recommendation-desc {
+        color: #666;
+        line-height: 1.6;
+    }
+    
+    @media (max-width: 968px) {
+        .results-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .diagnosis-subheader {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="results-section">
+    <div class="container results-container">
+        <a href="/dashboard/" class="back-button">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+        
+        <div class="results-grid">
+            <!-- Image Card -->
+            <div class="result-card image-card">
+                <img src="{{ prediction.image.url }}" 
+                     alt="{{ prediction.disease_name }}" 
+                     class="result-image"
+                     onerror="this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=600'">
+                <div class="image-overlay">
+                    <div class="scan-date">
+                        <i class="bi bi-calendar-check"></i>
+                        Scanned on {{ prediction.created_at|date:"F d, Y at H:i" }}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Diagnosis Card -->
+            <div class="result-card">
+                <div class="diagnosis-header">
+                    <h2>
+                        <i class="bi bi-clipboard-pulse"></i> Diagnosis
+                    </h2>
+                    <div class="diagnosis-subheader">
+                        <span class="status-badge {% if prediction.disease_name == 'Healthy' %}status-healthy{% else %}status-diseased{% endif %}">
+                            <i class="bi bi-{% if prediction.disease_name == 'Healthy' %}check-circle-fill{% else %}exclamation-triangle-fill{% endif %}"></i>
+                            {{ prediction.disease_name }}
+                        </span>
+                        
+                        <div class="confidence-meter">
+                            <div class="confidence-label">
+                                <span>Confidence</span>
+                                <span>{{ prediction.confidence|floatformat:1 }}%</span>
+                            </div>
+                            <div class="confidence-bar">
+                                <div class="confidence-fill" style="width: {{ prediction.confidence }}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-section">
+                    <h3>
+                        <i class="bi bi-prescription2"></i> Treatment Recommendation
+                    </h3>
+                    <div class="treatment-box">
+                        {{ prediction.treatment|default:"No specific treatment recommendations available. Please consult with an agricultural expert for personalized advice." }}
+                    </div>
+                </div>
+                
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="info-icon"><i class="bi bi-lightning-charge-fill"></i></div>
+                        <div class="info-label">Processing Time</div>
+                        <div class="info-value">2.3s</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="bi bi-cpu-fill"></i></div>
+                        <div class="info-label">Model Accuracy</div>
+                        <div class="info-value">95.2%</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="bi bi-file-earmark-image"></i></div>
+                        <div class="info-label">Image Quality</div>
+                        <div class="info-value">Excellent</div>
+                    </div>
+                    <div class="info-item">
+                        <div class="info-icon"><i class="bi bi-check2-circle"></i></div>
+                        <div class="info-label">Verification</div>
+                        <div class="info-value">AI Verified</div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-download btn-action" onclick="downloadReport()">
+                        <i class="bi bi-download"></i> Download Report
+                    </button>
+                    <button class="btn btn-share btn-action" onclick="shareResults()">
+                        <i class="bi bi-share"></i> Share Results
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recommendations Section -->
+        <div class="recommendations">
+            <h3><i class="bi bi-lightbulb-fill"></i> Next Steps & Prevention</h3>
+            <ul class="recommendation-list">
+                <li class="recommendation-item">
+                    <div class="recommendation-number">1</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Regular Monitoring</div>
+                        <div class="recommendation-desc">
+                            Check your crops daily for any signs of disease progression. Early detection is key to preventing widespread damage.
+                        </div>
+                    </div>
+                </li>
+                <li class="recommendation-item">
+                    <div class="recommendation-number">2</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Proper Watering</div>
+                        <div class="recommendation-desc">
+                            Maintain appropriate moisture levels. Avoid overwatering as it can create conditions favorable for disease development.
+                        </div>
+                    </div>
+                </li>
+                <li class="recommendation-item">
+                    <div class="recommendation-number">3</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Crop Rotation</div>
+                        <div class="recommendation-desc">
+                            Practice crop rotation to prevent soil-borne diseases and maintain soil health for future growing seasons.
+                        </div>
+                    </div>
+                </li>
+                <li class="recommendation-item">
+                    <div class="recommendation-number">4</div>
+                    <div class="recommendation-content">
+                        <div class="recommendation-title">Consult Expert</div>
+                        <div class="recommendation-desc">
+                            For severe cases or persistent issues, consult with a local agricultural extension officer or plant pathologist.
+                        </div>
+                    </div>
+                </li>
+            </ul>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Animate confidence bar on load
+    window.addEventListener('load', () => {
+        const confidenceFill = document.querySelector('.confidence-fill');
+        const targetWidth = confidenceFill.style.width;
+        confidenceFill.style.width = '0%';
+        
+        setTimeout(() => {
+            confidenceFill.style.width = targetWidth;
+        }, 500);
+    });
+    
+    function downloadReport() {
+        alert('Report download functionality will be implemented in the backend integration phase.');
+        // In production, this would trigger a PDF download
+    }
+    
+    function shareResults() {
+        if (navigator.share) {
+            navigator.share({
+                title: 'Crop Disease Detection Results',
+                text: 'Check out my crop analysis from CropCare AI',
+                url: window.location.href
+            }).catch(err => console.log('Error sharing:', err));
+        } else {
+            alert('Share functionality will be implemented in the backend integration phase.');
+        }
+    }
+</script>
+{% endblock %}

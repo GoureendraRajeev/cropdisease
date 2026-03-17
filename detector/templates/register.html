@@ -1,0 +1,468 @@
+{% extends 'base.html' %}
+
+{% block title %}Register - CropCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-section {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        padding: 3rem 0;
+        background: linear-gradient(135deg, rgba(45, 80, 22, 0.05), rgba(212, 175, 55, 0.05));
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .register-section::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(74, 124, 44, 0.1), transparent);
+        border-radius: 50%;
+        top: -250px;
+        right: -250px;
+    }
+    
+    .register-section::after {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(212, 175, 55, 0.1), transparent);
+        border-radius: 50%;
+        bottom: -200px;
+        left: -200px;
+    }
+    
+    .register-container {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+    
+    .register-card {
+        background: white;
+        border-radius: 30px;
+        overflow: hidden;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.15);
+        position: relative;
+        z-index: 2;
+    }
+    
+    .register-left {
+        background: linear-gradient(135deg, var(--primary-green), var(--secondary-green)),
+                    url('https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?w=800') center/cover;
+        background-blend-mode: overlay;
+        padding: 4rem 3rem;
+        color: white;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+    }
+    
+    .register-left::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(45, 80, 22, 0.7);
+    }
+    
+    .register-left-content {
+        position: relative;
+        z-index: 2;
+    }
+    
+    .register-left h2 {
+        font-size: 2.5rem;
+        margin-bottom: 1.5rem;
+        color: var(--accent-gold);
+    }
+    
+    .register-left p {
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+        opacity: 0.95;
+    }
+    
+    .benefit-item {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1.5rem;
+        animation: slideInLeft 0.5s ease forwards;
+        opacity: 0;
+    }
+    
+    .benefit-item:nth-child(1) { animation-delay: 0.2s; }
+    .benefit-item:nth-child(2) { animation-delay: 0.4s; }
+    .benefit-item:nth-child(3) { animation-delay: 0.6s; }
+    .benefit-item:nth-child(4) { animation-delay: 0.8s; }
+    
+    @keyframes slideInLeft {
+        from {
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateX(0);
+        }
+    }
+    
+    .benefit-icon {
+        width: 50px;
+        height: 50px;
+        background: rgba(212, 175, 55, 0.2);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-right: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .benefit-icon i {
+        font-size: 1.5rem;
+        color: var(--accent-gold);
+    }
+    
+    .register-right {
+        padding: 4rem 3rem;
+    }
+    
+    .register-right h3 {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin-bottom: 0.5rem;
+    }
+    
+    .register-right .subtitle {
+        color: #666;
+        margin-bottom: 2.5rem;
+    }
+    
+    .form-label {
+        font-weight: 600;
+        color: var(--primary-green);
+        margin-bottom: 0.5rem;
+    }
+    
+    .form-control {
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 0.9rem 1.2rem;
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .form-control:focus {
+        border-color: var(--secondary-green);
+        box-shadow: 0 0 0 0.2rem rgba(74, 124, 44, 0.15);
+    }
+    
+    .input-group {
+        position: relative;
+    }
+    
+    .input-group-text {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: var(--secondary-green);
+        font-size: 1.2rem;
+        pointer-events: none;
+        z-index: 5;
+    }
+    
+    .input-group .form-control {
+        padding-left: 3rem;
+    }
+    
+    .btn-register {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-top: 1rem;
+        border-radius: 12px;
+        background: linear-gradient(135deg, var(--secondary-green), var(--primary-green));
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(74, 124, 44, 0.3);
+    }
+    
+    .btn-register:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 25px rgba(74, 124, 44, 0.4);
+    }
+    
+    .login-link {
+        text-align: center;
+        margin-top: 1.5rem;
+        color: #666;
+    }
+    
+    .login-link a {
+        color: var(--secondary-green);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .login-link a:hover {
+        color: var(--primary-green);
+        text-decoration: underline;
+    }
+    
+    .password-strength {
+        height: 4px;
+        background: #e0e0e0;
+        border-radius: 2px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+    }
+    
+    .password-strength-bar {
+        height: 100%;
+        width: 0;
+        transition: all 0.3s ease;
+        border-radius: 2px;
+    }
+    
+    .strength-weak { 
+        width: 33%; 
+        background: #dc3545; 
+    }
+    
+    .strength-medium { 
+        width: 66%; 
+        background: #ffc107; 
+    }
+    
+    .strength-strong { 
+        width: 100%; 
+        background: #28a745; 
+    }
+    
+    @media (max-width: 768px) {
+        .register-left {
+            padding: 3rem 2rem;
+        }
+        
+        .register-right {
+            padding: 3rem 2rem;
+        }
+        
+        .register-left h2 {
+            font-size: 2rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="register-section">
+    <div class="container register-container">
+        <div class="register-card">
+            <div class="row g-0">
+                <!-- Left Side - Benefits -->
+                <div class="col-lg-5">
+                    <div class="register-left">
+                        <div class="register-left-content">
+                            <h2>Join CropCare AI</h2>
+                            <p>Start your journey to smarter, healthier crop management with AI-powered disease detection.</p>
+                            
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                </div>
+                                <div>
+                                    <strong>Instant Disease Detection</strong><br>
+                                    <small>Get results in seconds</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="bi bi-graph-up"></i>
+                                </div>
+                                <div>
+                                    <strong>Track Your Progress</strong><br>
+                                    <small>Monitor crop health over time</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="bi bi-shield-check"></i>
+                                </div>
+                                <div>
+                                    <strong>Expert Guidance</strong><br>
+                                    <small>Treatment recommendations</small>
+                                </div>
+                            </div>
+                            
+                            <div class="benefit-item">
+                                <div class="benefit-icon">
+                                    <i class="bi bi-stars"></i>
+                                </div>
+                                <div>
+                                    <strong>Free to Start</strong><br>
+                                    <small>No credit card required</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Side - Form -->
+                <div class="col-lg-7">
+                    <div class="register-right">
+                        <h3>Create Your Account</h3>
+                        <p class="subtitle">Fill in your details to get started</p>
+                        
+                        <form method="post" action="/register/">
+                            {% csrf_token %}
+                            
+                            <div class="mb-3">
+                                <label for="username" class="form-label">
+                                    <i class="bi bi-person"></i> Username
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-person-circle"></i>
+                                    </span>
+                                    <input type="text" 
+                                           class="form-control" 
+                                           id="username" 
+                                           name="username" 
+                                           placeholder="Choose a username"
+                                           required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="email" class="form-label">
+                                    <i class="bi bi-envelope"></i> Email Address
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-envelope-fill"></i>
+                                    </span>
+                                    <input type="email" 
+                                           class="form-control" 
+                                           id="email" 
+                                           name="email" 
+                                           placeholder="your.email@example.com"
+                                           required>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password1" class="form-label">
+                                    <i class="bi bi-lock"></i> Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-lock-fill"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password1" 
+                                           name="password1" 
+                                           placeholder="Create a strong password"
+                                           required>
+                                </div>
+                                <div class="password-strength">
+                                    <div class="password-strength-bar" id="strengthBar"></div>
+                                </div>
+                                <small class="text-muted">Use at least 8 characters with letters and numbers</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="password2" class="form-label">
+                                    <i class="bi bi-lock-fill"></i> Confirm Password
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text">
+                                        <i class="bi bi-shield-lock-fill"></i>
+                                    </span>
+                                    <input type="password" 
+                                           class="form-control" 
+                                           id="password2" 
+                                           name="password2" 
+                                           placeholder="Re-enter your password"
+                                           required>
+                                </div>
+                            </div>
+                            
+                            {% if form.errors %}
+                            <div class="alert alert-danger">
+                                {% for field, errors in form.errors.items %}
+                                    {% for error in errors %}
+                                        <small><i class="bi bi-exclamation-circle"></i> {{ error }}</small><br>
+                                    {% endfor %}
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                            
+                            <button type="submit" class="btn btn-register">
+                                <i class="bi bi-rocket-takeoff"></i> Create Account
+                            </button>
+                            
+                            <div class="login-link">
+                                Already have an account? <a href="/login/">Login here</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Password strength indicator
+    document.getElementById('password1').addEventListener('input', function(e) {
+        const password = e.target.value;
+        const strengthBar = document.getElementById('strengthBar');
+        
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        strengthBar.className = 'password-strength-bar';
+        if (strength <= 1) {
+            strengthBar.classList.add('strength-weak');
+        } else if (strength <= 3) {
+            strengthBar.classList.add('strength-medium');
+        } else {
+            strengthBar.classList.add('strength-strong');
+        }
+    });
+    
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const password1 = document.getElementById('password1').value;
+        const password2 = document.getElementById('password2').value;
+        
+        if (password1 !== password2) {
+            e.preventDefault();
+            alert('Passwords do not match!');
+        }
+    });
+</script>
+{% endblock %}

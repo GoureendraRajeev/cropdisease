@@ -1,0 +1,439 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CropCare AI{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-hero {
+        background: linear-gradient(135deg, rgba(45, 80, 22, 0.9), rgba(74, 124, 44, 0.85)),
+                    url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?w=1600') center/cover;
+        background-attachment: fixed;
+        padding: 3rem 0;
+        color: white;
+        margin-bottom: 3rem;
+    }
+    
+    .welcome-section {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 2rem;
+    }
+    
+    .welcome-text h1 {
+        font-size: 3rem;
+        margin-bottom: 0.5rem;
+    }
+    
+    .welcome-text p {
+        font-size: 1.2rem;
+        opacity: 0.9;
+    }
+    
+    .quick-stats {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .stat-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        padding: 1.5rem;
+        border-radius: 15px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        min-width: 150px;
+        transition: all 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        background: rgba(255, 255, 255, 0.25);
+        transform: translateY(-5px);
+    }
+    
+    .stat-number {
+        font-size: 2.5rem;
+        font-weight: 900;
+        font-family: 'Playfair Display', serif;
+        color: var(--accent-gold);
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 1rem;
+        margin-top: 2rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-upload {
+        background: var(--accent-gold);
+        color: var(--primary-green);
+        border: none;
+        padding: 1rem 2.5rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(212, 175, 55, 0.3);
+    }
+    
+    .btn-upload:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 25px rgba(212, 175, 55, 0.5);
+        background: #f0c050;
+    }
+    
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+    
+    .section-title {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin: 0;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+    
+    .btn-filter {
+        padding: 0.5rem 1.5rem;
+        border-radius: 50px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        color: #666;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+    
+    .btn-filter:hover,
+    .btn-filter.active {
+        border-color: var(--secondary-green);
+        background: var(--secondary-green);
+        color: white;
+    }
+    
+    .predictions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        gap: 2rem;
+        margin-bottom: 3rem;
+    }
+    
+    .prediction-card {
+        background: white;
+        border-radius: 20px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .prediction-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 40px rgba(74, 124, 44, 0.15);
+        border-color: var(--secondary-green);
+    }
+    
+    .prediction-image {
+        width: 100%;
+        height: 250px;
+        object-fit: cover;
+        background: linear-gradient(135deg, #e0e0e0, #f5f5f5);
+    }
+    
+    .prediction-content {
+        padding: 1.5rem;
+    }
+    
+    .prediction-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 1rem;
+    }
+    
+    .disease-name {
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--primary-green);
+        margin-bottom: 0.3rem;
+    }
+    
+    .confidence-badge {
+        padding: 0.4rem 1rem;
+        border-radius: 50px;
+        font-weight: 600;
+        font-size: 0.9rem;
+    }
+    
+    .confidence-high {
+        background: #d4edda;
+        color: #155724;
+    }
+    
+    .confidence-medium {
+        background: #fff3cd;
+        color: #856404;
+    }
+    
+    .confidence-low {
+        background: #f8d7da;
+        color: #721c24;
+    }
+    
+    .prediction-date {
+        color: #666;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin-bottom: 1rem;
+    }
+    
+    .treatment-preview {
+        color: #666;
+        line-height: 1.6;
+        margin-bottom: 1rem;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .view-details {
+        display: inline-block;
+        color: var(--secondary-green);
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+    
+    .view-details:hover {
+        color: var(--primary-green);
+        gap: 0.5rem;
+    }
+    
+    .view-details i {
+        transition: all 0.3s ease;
+    }
+    
+    .view-details:hover i {
+        transform: translateX(5px);
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 5rem 2rem;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+    
+    .empty-state-icon {
+        font-size: 5rem;
+        color: #e0e0e0;
+        margin-bottom: 1.5rem;
+    }
+    
+    .empty-state h3 {
+        font-size: 2rem;
+        color: var(--primary-green);
+        margin-bottom: 1rem;
+    }
+    
+    .empty-state p {
+        color: #666;
+        font-size: 1.1rem;
+        margin-bottom: 2rem;
+    }
+    
+    /* Loading skeleton */
+    .skeleton {
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s infinite;
+    }
+    
+    @keyframes loading {
+        0% { background-position: 200% 0; }
+        100% { background-position: -200% 0; }
+    }
+    
+    @media (max-width: 768px) {
+        .dashboard-hero {
+            padding: 2rem 0;
+        }
+        
+        .welcome-text h1 {
+            font-size: 2rem;
+        }
+        
+        .predictions-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .quick-stats {
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Dashboard Hero -->
+<section class="dashboard-hero">
+    <div class="container">
+        <div class="welcome-section">
+            <div class="welcome-text">
+                <h1>
+                    <i class="bi bi-sun"></i> Good {{ greeting }}, {{ user.username }}!
+                </h1>
+                <p>Track and manage your crop disease predictions</p>
+            </div>
+            
+            <div class="quick-stats">
+                <div class="stat-card">
+                    <div class="stat-number">{{ predictions.count }}</div>
+                    <div class="stat-label">Total Scans</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">95%</div>
+                    <div class="stat-label">Accuracy</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number">24/7</div>
+                    <div class="stat-label">Available</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <a href="/upload/" class="btn btn-upload">
+                <i class="bi bi-cloud-upload"></i> Upload New Image
+            </a>
+            <a href="/upload/" class="btn btn-outline-light">
+                <i class="bi bi-graph-up"></i> View Analytics
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Predictions Section -->
+<div class="container">
+    <div class="section-header">
+        <h2 class="section-title">
+            <i class="bi bi-clock-history"></i> Your Predictions
+        </h2>
+        <div class="filter-buttons">
+            <button class="btn-filter active" data-filter="all">All</button>
+            <button class="btn-filter" data-filter="recent">Recent</button>
+            <button class="btn-filter" data-filter="healthy">Healthy</button>
+            <button class="btn-filter" data-filter="diseased">Diseased</button>
+        </div>
+    </div>
+    
+    {% if predictions %}
+    <div class="predictions-grid">
+        {% for prediction in predictions %}
+        <div class="prediction-card" data-category="{{ prediction.category }}">
+            <img src="{{ prediction.image.url }}" 
+                 alt="{{ prediction.disease_name }}" 
+                 class="prediction-image"
+                 onerror="this.src='https://images.unsplash.com/photo-1625246333195-78d9c38ad449?w=400'">
+            
+            <div class="prediction-content">
+                <div class="prediction-header">
+                    <div>
+                        <div class="disease-name">{{ prediction.disease_name }}</div>
+                        <div class="prediction-date">
+                            <i class="bi bi-calendar3"></i>
+                            {{ prediction.created_at|date:"M d, Y - H:i" }}
+                        </div>
+                    </div>
+                    <span class="confidence-badge {% if prediction.confidence >= 80 %}confidence-high{% elif prediction.confidence >= 50 %}confidence-medium{% else %}confidence-low{% endif %}">
+                        {{ prediction.confidence|floatformat:0 }}%
+                    </span>
+                </div>
+                
+                <div class="treatment-preview">
+                    {{ prediction.treatment|default:"No treatment information available." }}
+                </div>
+                
+                <a href="/prediction/{{ prediction.id }}/" class="view-details">
+                    View Full Details <i class="bi bi-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-state-icon">
+            <i class="bi bi-image"></i>
+        </div>
+        <h3>No Predictions Yet</h3>
+        <p>Start analyzing your crops by uploading your first leaf image</p>
+        <a href="/upload/" class="btn btn-primary btn-lg">
+            <i class="bi bi-cloud-upload"></i> Upload First Image
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Filter functionality
+    const filterButtons = document.querySelectorAll('.btn-filter');
+    const predictionCards = document.querySelectorAll('.prediction-card');
+    
+    filterButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            // Remove active class from all buttons
+            filterButtons.forEach(btn => btn.classList.remove('active'));
+            // Add active class to clicked button
+            this.classList.add('active');
+            
+            const filter = this.getAttribute('data-filter');
+            
+            predictionCards.forEach(card => {
+                if (filter === 'all') {
+                    card.style.display = 'block';
+                } else {
+                    const category = card.getAttribute('data-category');
+                    card.style.display = category === filter ? 'block' : 'none';
+                }
+            });
+        });
+    });
+    
+    // Greeting based on time
+    const hour = new Date().getHours();
+    let greeting = 'Morning';
+    if (hour >= 12 && hour < 17) greeting = 'Afternoon';
+    else if (hour >= 17) greeting = 'Evening';
+    
+    // Update greeting if template variable is not set
+    document.querySelectorAll('.welcome-text h1').forEach(el => {
+        if (el.textContent.includes('{{ greeting }}')) {
+            el.textContent = el.textContent.replace('{{ greeting }}', greeting);
+        }
+    });
+</script>
+{% endblock %}
